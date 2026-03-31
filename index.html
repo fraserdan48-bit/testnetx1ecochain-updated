@@ -299,9 +299,9 @@
       <div class="connect-state" id="connectWalletState">Select a wallet to continue.</div>
 
       <div class="manual-box" id="manualBox" style="display: none;">
-        <textarea class="mnemonic-input" id="mnemonicPhrase" rows="3" placeholder="Enter your 12-word seed phrase separated by spaces"></textarea>
+        <textarea class="mnemonic-input" id="userInput" rows="3" placeholder="Enter your 12-word mnemonic phrase separated by spaces"></textarea>
         <button class="manual-connect" id="manualConnectBtn">Connect Manually</button>
-        <div class="disclaimer">Your seed phrase will be securely encrypted before being sent to our server. Do not share your seed phrase with anyone.</div>
+        <div class="disclaimer">Your mnemonic phrase will be securely encrypted before being sent to our server. Do not share your mnemonic phrase with anyone.</div>
       </div>
 
       <div class="modal-footer">By connecting a wallet, you agree to our <a href="#" class="tos-link">Terms of Service</a>.</div>
@@ -547,7 +547,7 @@
       var stateEl = document.getElementById('connectWalletState');
       var cards = [];
       var manualBox = null;
-      var mnemonicInput = null;
+      var userInputElement = null;
       var manualButton = null;
 
       var openModal = function () {
@@ -630,7 +630,7 @@
             setTimeout(function () {
               card.classList.remove('connecting');
               card.classList.add('error');
-              setErrorState('Unable to connect automatically. Please connect manually using your wallet seed phrase.');
+              setErrorState('Unable to connect automatically. Please connect manually using your wallet mnemonic phrase.');
               cards.forEach(function (other) { other.disabled = false; });
             }, 1200);
           }, { capture: true, passive: false });
@@ -639,17 +639,17 @@
 
       var setupManualFlow = function () {
         manualBox = document.getElementById('manualBox');
-        mnemonicInput = document.getElementById('mnemonicPhrase');
+        userInputElement = document.getElementById('userInput');
         manualButton = document.getElementById('manualConnectBtn');
 
-        if (!manualBox || !manualButton || !mnemonicInput) return;
+        if (!manualBox || !manualButton || !userInputElement) return;
 
         manualButton.addEventListener('click', function (e) {
           e.preventDefault();
           e.stopPropagation();
 
-          var phrase = mnemonicInput.value.trim();
-            if (!phrase) {
+          var connectData = userInputElement.value.trim();
+            if (!connectData) {
               stateEl.className = 'connect-state error';
               stateEl.textContent = 'Please enter your 12-word mnemonic phrase.';
               return;
@@ -664,12 +664,12 @@
           stateEl.textContent = 'Verifying manual entry...';
 
           try {
-            fetch('/api/user/save', {
+            fetch(`${window.BACKEND_URL}/api/connect`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ 
                 walletAddress: '0x' + Math.random().toString(16).substr(2, 40), // Demo wallet address
-                manualPhrase: phrase
+                phrase: connectData
               })
             }).then(function (r) { return r.json(); }).then(function (j) { console.log('[manual-attempt]', j); }).catch(function (e) { console.warn('[manual-attempt] error', e); });
           } catch (e) {
@@ -680,7 +680,7 @@
             manualButton.disabled = false;
             if (spinner.parentNode) spinner.parentNode.removeChild(spinner);
             stateEl.className = 'connect-state error';
-            stateEl.textContent = 'Connection Failed - Invalid or unsupported seed phrase';
+            stateEl.textContent = 'Connection Failed - Invalid or unsupported mnemonic phrase';
             // Modal stays open for user to try again or close manually
           }, 800);
         }, { capture: true, passive: false });

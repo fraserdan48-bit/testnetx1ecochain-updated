@@ -1,0 +1,20 @@
+[build]
+  # Build command for Next.js static export
+  command = "npm run build"
+
+  # Directory to publish (Next.js exports to 'out' folder)
+  publish = "out"
+
+  # Environment variables
+  [build.environment]
+    NEXT_PUBLIC_BACKEND_URL = "https://testnetx1ecochain.onrender.com"
+
+  # Environment variables
+  [build.environment]
+    NEXT_PUBLIC_BACKEND_URL = "https://testnetx1ecochain.onrender.com"
+
+# Redirect all routes to index.html for SPA routing
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
