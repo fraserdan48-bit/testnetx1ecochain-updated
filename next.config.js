@@ -1,6 +1,4 @@
-/** Next.js config for static export */
+/** Next.js minimal config */
 module.exports = {
   reactStrictMode: true,
-  output: 'export',
-  trailingSlash: true,
 };
